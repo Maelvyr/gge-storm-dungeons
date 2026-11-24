@@ -1,7 +1,7 @@
 # GGE Storm & Dungeons — HIS1
 
-**En vivo:** https://synapse-ve.github.io/gge-storm-dungeons/
-**Repo:** https://github.com/Synapse-VE/gge-storm-dungeons
+**En vivo:** https://maelvyr.github.io/gge-storm-dungeons
+**Repo:** https://github.com/Maelvyr/gge-storm-dungeons
 **Supabase:** proyecto `GGE` (`nadunymqjnzjfyytvfro`)
 
 Tracker independiente para **HIS1 (Hispanoamérica 1, `EmpireEx_25`)** centrado en las dos
