@@ -20,7 +20,9 @@ services:
       - key: COLLECTOR_DUNGEON_INIT_CRON
         value: "5 3 * * 1"
       - key: DUNGEON_INIT_PAUSE_MS
-        value: "30000"
+        value: "60000"
+      - key: DUNGEON_TILE_DELAY_MS
+        value: "500"
       - key: COLLECTOR_RUN_ON_START
         value: "1"
       - key: GGE_USERNAME

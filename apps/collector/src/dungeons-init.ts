@@ -92,6 +92,7 @@ export async function runDungeonInit(): Promise<number> {
       flush,
       pause: sleep,
       pauseMs: env.dungeonInitPauseMs,
+      tileDelayMs: env.dungeonTileDelayMs,
       onRealm: (kid, tiles, unique) => {
         console.log(`Dungeon init realm ${kid}: ${tiles} tiles, ${unique} unique dungeons so far`);
       },

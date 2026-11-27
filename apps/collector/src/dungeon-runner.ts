@@ -11,6 +11,7 @@ export interface RunnerDeps {
   flush: (rows: DungeonRow[]) => Promise<void>;
   pause: (ms: number) => Promise<void>;
   pauseMs: number;
+  tileDelayMs: number;
   onRealm?: (kid: number, tiles: number, unique: number) => void;
 }
 
@@ -37,7 +38,7 @@ export async function scanDungeonRealms(deps: RunnerDeps): Promise<RunnerResult>
         continue;
       }
       collectDungeons(kid, response.objects, updates);
-      if (tileIndex % 10 === 9) await deps.pause(25);
+      if (deps.tileDelayMs > 0) await deps.pause(deps.tileDelayMs);
     }
     await deps.flush([...updates.values()]);
     deps.onRealm?.(kid, kidTiles.length, updates.size);

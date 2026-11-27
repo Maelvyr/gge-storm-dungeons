@@ -129,7 +129,8 @@ Rutas: `/storm-tracker` y `/dungeons` (la raíz redirige a Storm).
 - **Dungeons (init/discovery)**: barrido completo de los 3 reinos (13×13 tiles de 100×100 por
   reino, 507 `gaa`) que descubre dungeons nuevos y refresca cooldowns. Corre automáticamente
   los **lunes 03:05 UTC** y al arrancar si el estado `scrape_state.dungeons_init` tiene más de
-  7 días o no existe. No hay paso manual.
+  7 días o no existe. Va a ritmo lento (500 ms por tile y 60 s entre reinos, ~5–6 min) para
+  no gatillar rate-limit/cortes del juego.
 - **Cron**: `node-cron` dentro del collector; no depende de Render Cron ni de GitHub Actions.
   En Render se puede mantener el servicio despierto con un ping externo (cron-job.org) a
   `/status`; si se duerme, el sitio sigue leyendo Supabase y el próximo ping retoma.

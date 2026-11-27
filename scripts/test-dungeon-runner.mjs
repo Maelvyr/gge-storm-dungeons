@@ -28,6 +28,7 @@ async function run(options = {}) {
       pauses++;
     },
     pauseMs: 10,
+    tileDelayMs: 0,
   });
   return { result, calls, flushes, pauses };
 }

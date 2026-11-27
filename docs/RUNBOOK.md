@@ -27,7 +27,8 @@ El collector agenda:
 | dungeons init | `5 3 * * 1` UTC | 507 `gaa`, 3 reinos; descubre nuevos y refresca |
 
 Además, al arrancar ejecuta el init si `scrape_state.dungeons_init` no existe o tiene más de
-7 días. Si el job de cooldowns está corriendo en ese momento, reintenta en 10 minutos.
+7 días. Si el job de cooldowns está corriendo en ese momento, reintenta en 10 minutos. El init
+va a 500 ms por tile y 60 s entre reinos (~5–6 min) para evitar rate-limit.
 
 ## Verificar que el init corrió
 
