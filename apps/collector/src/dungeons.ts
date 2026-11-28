@@ -1,4 +1,5 @@
 import { gaa, isOk, sleep, waitForReady } from './game';
+import { env } from './env';
 import { recordRun, supabase } from './db';
 
 const MAP_SIZE = 1286;
@@ -93,11 +94,15 @@ export async function runDungeons(): Promise<number> {
     }
     console.log(`Dungeons due: ${due.length}`);
     const updates = new Map<string, DungeonUpdate>();
-    let done = 0;
+    const seen = new Set<string>();
     for (const dungeon of due) {
+      const square = correspondingSquare(dungeon.position_x, dungeon.position_y);
+      if (!square) continue;
+      const key = `${dungeon.kid}:${square.AX1}:${square.AY1}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
       await refreshSquare(dungeon, updates);
-      done++;
-      if (done % 20 === 0) await sleep(30);
+      await sleep(env.dungeonTileDelayMs);
     }
 
     const rows = [...updates.values()];
@@ -109,7 +114,7 @@ export async function runDungeons(): Promise<number> {
       if (upsertError) throw new Error(upsertError.message);
     }
 
-    console.log(`Dungeons refreshed: ${rows.length} cooldowns (${due.length} checked)`);
+    console.log(`Dungeons refreshed: ${rows.length} cooldowns (${due.length} checked, ${seen.size} squares)`);
     return rows.length;
   });
 
