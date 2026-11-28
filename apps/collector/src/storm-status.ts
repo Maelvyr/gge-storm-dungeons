@@ -1,3 +1,7 @@
+export function stormScanComplete(failedTiles: number): boolean {
+  return failedTiles === 0;
+}
+
 export interface StormCompletion {
   complete: boolean;
   failedTiles: number;

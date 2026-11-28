@@ -1,7 +1,7 @@
 import { gaa, isOk, sleep, waitForReady } from './game';
 import { recordRun, supabase } from './db';
 import { env } from './env';
-import { stormDelayMs, stormIncompleteMessage } from './storm-status';
+import { stormDelayMs, stormIncompleteMessage, stormScanComplete } from './storm-status';
 
 const STORM_KID = 4;
 const STORM_CENTER_X = 644;
@@ -247,7 +247,7 @@ async function scanStormMap(knownRadius: number): Promise<StormScan> {
     borderReached,
     failedTiles,
     saturatedTiles,
-    complete: failedTiles === 0 && saturatedTiles === 0,
+    complete: stormScanComplete(failedTiles),
   };
 }
 
