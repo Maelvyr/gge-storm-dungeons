@@ -70,8 +70,9 @@ export class CooldownPipe implements PipeTransform, OnDestroy {
     return `${days ? days + this.translations['jours'] + ' ' : ''}${hours ? hours + this.translations['heures'] + ' ' : ''}${minutes}${this.translations['minutes']} ${seconds}${this.translations['secondes']}`;
   }
 
-  private formatAvailable(_elapsed: number): string {
-    return this.translations['Attaquable'];
+  private formatAvailable(elapsed: number): string {
+    if (elapsed <= 0) return this.translations['Attaquable'];
+    return this.translations['Attaquable'] + ' (' + this.translations['depuis'] + ' ' + this.formatElapsedTime(elapsed) + ')';
   }
 
   private formatElapsed(elapsed: number, target: CooldownTarget): string {
