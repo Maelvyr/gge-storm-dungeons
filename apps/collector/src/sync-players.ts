@@ -13,9 +13,7 @@ interface HighscorePlayer {
   MP?: number;
 }
 
-interface HighscoreEntry {
-  L?: unknown[];
-}
+type HighscoreEntry = unknown[];
 
 async function main(): Promise<void> {
   if (!env.playerNamesUrl) throw new Error('PLAYER_NAMES_URL is not configured');
@@ -29,7 +27,7 @@ async function main(): Promise<void> {
   const now = new Date().toISOString();
 
   for (const entry of entries) {
-    const player = entry.L?.[2] as HighscorePlayer | undefined;
+    const player = entry[2] as HighscorePlayer | undefined;
     if (!player?.OID || !player.N) continue;
     const id = Number(player.OID);
     const allianceId = Number(player.AID) || null;
