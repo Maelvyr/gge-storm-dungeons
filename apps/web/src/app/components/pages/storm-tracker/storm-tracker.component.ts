@@ -1,5 +1,5 @@
 import { DatePipe, DecimalPipe, NgClass } from '@angular/common';
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, OnInit, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, OnDestroy, OnInit, viewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { GenericComponent } from '@ggetracker-components/generic/generic.component';
 import { ModalFormGroupComponent } from '@ggetracker-components/modal-form-group/modal-form-group.component';
@@ -76,7 +76,7 @@ interface StormIsleRow extends StormIsle {
   styleUrl: './storm-tracker.component.css',
   changeDetection: ChangeDetectionStrategy.Default,
 })
-export class StormTrackerComponent extends GenericComponent implements OnInit {
+export class StormTrackerComponent extends GenericComponent implements OnInit, OnDestroy {
   public serverService = inject(ServerService);
   public readonly Search = Search;
   public readonly X = X;
@@ -159,8 +159,17 @@ export class StormTrackerComponent extends GenericComponent implements OnInit {
     this.resetHeaders();
   }
 
+  private autoRefreshTimer: ReturnType<typeof setInterval> | null = null;
+
   public ngOnInit(): void {
     void this.loadInitialData();
+    this.autoRefreshTimer = setInterval(() => {
+      if (!this.isInLoading && document.visibilityState === 'visible') this.refresh();
+    }, 30_000);
+  }
+
+  public ngOnDestroy(): void {
+    if (this.autoRefreshTimer) clearInterval(this.autoRefreshTimer);
   }
 
   public get allowedServers(): string[] {

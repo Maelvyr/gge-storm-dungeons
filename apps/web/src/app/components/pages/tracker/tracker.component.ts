@@ -1,5 +1,5 @@
 import { DatePipe, NgClass } from '@angular/common';
-import { Component, inject } from '@angular/core';
+import { Component, OnDestroy, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { GenericComponent } from '@ggetracker-components/generic/generic.component';
 import { SearchbarComponent } from '@ggetracker-components/searchbar/searchbar.component';
@@ -56,7 +56,7 @@ interface DungeonAttackHistory extends ApiDungeonsAttackHistory {
   templateUrl: './tracker.component.html',
   styleUrl: './tracker.component.css',
 })
-export class TrackerComponent extends GenericComponent {
+export class TrackerComponent extends GenericComponent implements OnDestroy {
   public realms: KingdomRealm[] = [
     { key: '2', label: 'Le Glacier éternel', translated: '' },
     { key: '1', label: 'Les Sables brûlants', translated: '' },
@@ -347,6 +347,18 @@ export class TrackerComponent extends GenericComponent {
     this.localStorage.removeItem('pageSize');
     this.page = 1;
     void this.getData();
+  }
+
+  private autoRefreshTimer: ReturnType<typeof setInterval> | null = null;
+
+  public ngOnInit(): void {
+    this.autoRefreshTimer = setInterval(() => {
+      if (!this.isInLoading && document.visibilityState === 'visible') this.refresh();
+    }, 30_000);
+  }
+
+  public ngOnDestroy(): void {
+    if (this.autoRefreshTimer) clearInterval(this.autoRefreshTimer);
   }
 
   public refresh(): void {
