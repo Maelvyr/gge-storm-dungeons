@@ -12,7 +12,9 @@
     "storm": "tsx src/index.ts --once storm",
     "dungeons": "tsx src/index.ts --once dungeons",
     "typecheck": "tsc --noEmit",
-    "init": "tsx src/index.ts --once init"
+    "init": "tsx src/index.ts --once init",
+    "sync:players": "tsx src/sync-players.ts",
+    "test:attack": "node ../../scripts/test-dungeon-attack.mjs"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.4",

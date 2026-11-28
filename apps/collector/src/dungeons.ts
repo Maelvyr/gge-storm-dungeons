@@ -1,5 +1,6 @@
 import { gaa, isOk, sleep, waitForReady } from './game';
 import { env } from './env';
+import { detectDungeonAttack } from './dungeon-attack';
 import { recordRun, supabase } from './db';
 
 const MAP_SIZE = 1286;
@@ -11,13 +12,16 @@ interface DueDungeon {
   kid: number;
   position_x: number;
   position_y: number;
+  last_attacker_id: number | null;
+  global_available_at: string;
 }
 
 interface DungeonUpdate {
   kid: number;
   position_x: number;
   position_y: number;
-  player_id: number | null;
+  last_attacker_id: number | null;
+  last_attack_at: string | null;
   global_available_at: string;
   player_available_at: string;
   updated_at: string;
@@ -36,7 +40,11 @@ function correspondingSquare(x: number, y: number): { AX1: number; AY1: number; 
   return null;
 }
 
-async function refreshSquare(dungeon: DueDungeon, updates: Map<string, DungeonUpdate>): Promise<void> {
+async function refreshSquare(
+  dungeon: DueDungeon,
+  previous: Map<string, DueDungeon>,
+  updates: Map<string, DungeonUpdate>,
+): Promise<void> {
   const square = correspondingSquare(dungeon.position_x, dungeon.position_y);
   if (!square) return;
 
@@ -62,12 +70,24 @@ async function refreshSquare(dungeon: DueDungeon, updates: Map<string, DungeonUp
     const positionX = Number(row[1]);
     const positionY = Number(row[2]);
     const key = `${kid}:${positionX}:${positionY}`;
+    const previousDungeon = previous.get(key);
+    if (!previousDungeon) continue;
+    const attackerId = Number(row[6]) || null;
+    const globalAvailableAt = new Date(now + remaining * 1000).toISOString();
+    const attackDetected = detectDungeonAttack(
+      {
+        last_attacker_id: previousDungeon.last_attacker_id,
+        global_available_at: previousDungeon.global_available_at,
+      },
+      { attacker_id: attackerId, global_available_at: globalAvailableAt },
+    );
     updates.set(key, {
       kid,
       position_x: positionX,
       position_y: positionY,
-      player_id: Number(row[6]) || null,
-      global_available_at: new Date(now + remaining * 1000).toISOString(),
+      last_attacker_id: attackerId,
+      last_attack_at: attackDetected ? new Date(now).toISOString() : null,
+      global_available_at: globalAvailableAt,
       player_available_at: new Date(now + (remaining + PLAYER_COOLDOWN_SECONDS) * 1000).toISOString(),
       updated_at: new Date(now).toISOString(),
     });
@@ -82,7 +102,7 @@ export async function runDungeons(): Promise<number> {
     for (let from = 0; ; from += 1000) {
       const { data, error: queryError } = await supabase
         .from('dungeons')
-        .select('kid,position_x,position_y')
+        .select('kid,position_x,position_y,last_attacker_id,global_available_at')
         .lte('global_available_at', new Date().toISOString())
         .order('kid')
         .order('position_x')
@@ -93,6 +113,7 @@ export async function runDungeons(): Promise<number> {
       if (!data || data.length < 1000) break;
     }
     console.log(`Dungeons due: ${due.length}`);
+    const previous = new Map(due.map((dungeon) => [`${dungeon.kid}:${dungeon.position_x}:${dungeon.position_y}`, dungeon]));
     const updates = new Map<string, DungeonUpdate>();
     const seen = new Set<string>();
     for (const dungeon of due) {
@@ -101,17 +122,19 @@ export async function runDungeons(): Promise<number> {
       const key = `${dungeon.kid}:${square.AX1}:${square.AY1}`;
       if (seen.has(key)) continue;
       seen.add(key);
-      await refreshSquare(dungeon, updates);
+      await refreshSquare(dungeon, previous, updates);
       await sleep(env.dungeonTileDelayMs);
     }
 
     const rows = [...updates.values()];
+    const scanStarted = new Date().toISOString();
     for (let index = 0; index < rows.length; index += CHUNK_SIZE) {
       const chunk = rows.slice(index, index + CHUNK_SIZE);
-      const { error: upsertError } = await supabase
-        .from('dungeons')
-        .upsert(chunk, { onConflict: 'kid,position_x,position_y' });
-      if (upsertError) throw new Error(upsertError.message);
+      const { error: rpcError } = await supabase.rpc('upsert_dungeons_scan', {
+        p_dungeons: chunk,
+        p_scan_started: scanStarted,
+      });
+      if (rpcError) throw new Error(rpcError.message);
     }
 
     console.log(`Dungeons refreshed: ${rows.length} cooldowns (${due.length} checked, ${seen.size} squares)`);
