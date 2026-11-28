@@ -1,0 +1,12 @@
+import { createRequire } from 'node:module';
+const require = createRequire(import.meta.url);
+const { pageOffsets, parseHighscoreEntry } = require('../apps/collector/dist/highscore-pages.js');
+const fail = (message) => { console.error(`FAIL: ${message}`); process.exit(1); };
+if (pageOffsets(25).join(',') !== '1,11,21') fail('page offsets for 25');
+if (pageOffsets(0).length !== 0) fail('empty total');
+const player = parseHighscoreEntry([1, 100, { OID: 123, N: 'Test', AID: 55, AN: 'ALL', L: 70, LL: 2, MP: 1 }]);
+if (!player || player.id !== 123 || player.allianceName !== 'ALL') fail('valid entry');
+const noAlliance = parseHighscoreEntry([1, 100, { OID: 124, N: 'Solo', AID: -1, AN: '', L: 1, LL: 0, MP: 0 }]);
+if (!noAlliance || noAlliance.allianceId !== null) fail('no-alliance entry');
+if (parseHighscoreEntry({})) fail('malformed entry');
+console.log('PASS: highscore pagination and parser');
