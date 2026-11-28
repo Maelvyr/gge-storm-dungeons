@@ -3,6 +3,7 @@ import { env } from './env';
 import { runStorm } from './storm';
 import { runDungeons } from './dungeons';
 import { isDungeonInitDue, runDungeonInit } from './dungeons-init';
+import { startHealthServer } from './health';
 
 const arguments_ = process.argv.slice(2);
 const onceIndex = arguments_.indexOf('--once');
@@ -82,6 +83,8 @@ async function main(): Promise<void> {
     await dungeonInit();
     return;
   }
+
+  if (process.env.HEALTH_SERVER === '1') startHealthServer();
 
   console.log(`Scheduling storm: "${env.stormCron}"`);
   console.log(`Scheduling dungeons: "${env.dungeonsCron}"`);
