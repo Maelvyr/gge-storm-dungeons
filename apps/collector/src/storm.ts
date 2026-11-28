@@ -1,5 +1,7 @@
 import { gaa, isOk, sleep, waitForReady } from './game';
 import { recordRun, supabase } from './db';
+import { env } from './env';
+import { stormDelayMs, stormIncompleteMessage } from './storm-status';
 
 const STORM_KID = 4;
 const STORM_CENTER_X = 644;
@@ -199,8 +201,7 @@ async function scanRing(
     }
 
     done++;
-    await sleep(30);
-    if (done % 5 === 0) await sleep(1_000);
+    await sleep(stormDelayMs(env.stormDelayMinMs, env.stormDelayMaxMs));
   }
 
   return { ringHasObjects, borderReached, requests: done, failedTiles, saturatedTiles };
@@ -272,6 +273,8 @@ export async function runStorm(): Promise<number> {
       `Storm done: ${scan.forts.length} forts, ${scan.isles.length} isles, radius ${scan.radius}` +
         `${scan.borderReached ? ' (border reached)' : ''}${scan.complete ? '' : ' (partial)'}`,
     );
+    const incomplete = stormIncompleteMessage(scan);
+    if (incomplete) throw new Error(incomplete);
     return scan.forts.length + scan.isles.length;
   });
 

@@ -22,5 +22,7 @@ export const env = {
   dungeonInitCron: process.env.COLLECTOR_DUNGEON_INIT_CRON || '5 3 * * 1',
   dungeonInitPauseMs: Number(process.env.DUNGEON_INIT_PAUSE_MS) || 60_000,
   dungeonTileDelayMs: Number(process.env.DUNGEON_TILE_DELAY_MS) || 500,
+  stormDelayMinMs: Number(process.env.STORM_DELAY_MIN_MS) || 250,
+  stormDelayMaxMs: Number(process.env.STORM_DELAY_MAX_MS) || 1000,
   httpTimeoutMs: Number(process.env.GGE_HTTP_TIMEOUT_MS) || 30_000,
 };

@@ -27,6 +27,7 @@ jobs:
           node scripts/test-dungeon-parse.mjs
           node scripts/test-dungeon-due.mjs
           node scripts/test-dungeon-runner.mjs
+          node scripts/test-storm-status.mjs
       - name: Web install and typecheck
         working-directory: apps/web
         run: |
