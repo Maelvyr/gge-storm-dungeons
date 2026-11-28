@@ -16,6 +16,7 @@ export const env = {
   ggeApiUrl: required('GGE_API_URL').replace(/\/+$/, ''),
   ggeApiToken: process.env.GGE_API_TOKEN || process.env.API_KEY || '',
   ggeZone: process.env.GGE_ZONE || 'EmpireEx_25',
+  playerNamesUrl: process.env.PLAYER_NAMES_URL || '',
   ggeReadyUrl: process.env.GGE_READY_URL || '',
   stormCron: process.env.COLLECTOR_STORM_CRON || '*/10 * * * *',
   dungeonsCron: process.env.COLLECTOR_DUNGEONS_CRON || '*/15 * * * *',
