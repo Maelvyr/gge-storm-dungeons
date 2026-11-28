@@ -12,5 +12,6 @@ export function stormIncompleteMessage(scan: StormCompletion): string | null {
 export function stormDelayMs(min: number, max: number, random = Math.random): number {
   const low = Math.max(0, Math.min(min, max));
   const high = Math.max(low, max);
-  return low + Math.floor(Math.max(0, Math.min(1, random())) * (high - low + 1));
+  const step = Math.floor(Math.max(0, Math.min(1, random())) * (high - low + 1));
+  return low + Math.min(high - low, step);
 }
