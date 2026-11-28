@@ -180,7 +180,6 @@
                   } @else {
                     <i class="fa-solid fa-chess-rook special-fa me-1"></i>
                     <span class="storm-available">{{ 'Attaquable' | translate }}</span>
-                    <div class="mono small">{{ fort | cooldown: 'elapsed' }}</div>
                   @if (fort.availabilityAnimDelay) {
                   <div class="storm-avail-progress">
                     <div class="storm-avail-fill"
@@ -293,7 +292,6 @@
                   @if (isle.state !== StormIsleState.FREE && isInCooldown(isle)) {
                   <div class="mono small">{{ isle | cooldown }}</div>
                   } @else if (isle.state === StormIsleState.FREE) {
-                  <div class="mono small">{{ isle | cooldown: 'elapsed' }}</div>
                   @if (isle.availabilityAnimDelay) {
                   <div class="storm-avail-progress">
                     <div class="storm-avail-fill"
