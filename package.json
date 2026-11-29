@@ -2,7 +2,7 @@
   "name": "gge-storm-dungeons",
   "version": "0.1.0",
   "private": true,
-  "description": "HIS1 storm islands and fortress tracker: GitHub Pages + Supabase + Render",
+  "description": "HIS1 storm islands and fortress tracker: Angular + Supabase + self-hosted collector",
   "scripts": {
     "db:apply": "node scripts/apply-migrations.mjs",
     "seed": "npm --prefix apps/collector run seed",
@@ -10,7 +10,6 @@
     "collector:storm": "npm --prefix apps/collector run storm",
     "collector:dungeons": "npm --prefix apps/collector run dungeons",
     "web": "npm --prefix apps/web start",
-    "empire-api": "npm --prefix apps/empire-api start",
     "test:smoke": "node scripts/smoke-no-toast.mjs",
     "init": "npm --prefix apps/collector run init",
     "test:permissions": "node scripts/test-permissions.mjs",

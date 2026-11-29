@@ -11,4 +11,3 @@ apps/collector/dist/
 apps/web/dist/
 apps/web/dist-*/
 apps/web/.angular/
-apps/empire-api/.env
