@@ -3,6 +3,7 @@ import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { environment } from '../../environments/environment';
 import type { DungeonsListQuery, StormFortsListQuery, StormIslesListQuery } from './api-rest.service';
 import { resolveStormIsleState } from './storm-isle-filter';
+import { stormFortKey } from './storm-attacked-forts';
 import {
   ApiDungeonsByPlayerIdResponse,
   ApiDungeonsMetaResponse,
@@ -145,7 +146,7 @@ export class SupabaseApiService {
       duration: '0ms',
       pagination: this.pagination(query.page, query.size, sorted.length, pageRows.length),
       forts: pageRows,
-      presentIsleIds: rows.map((row) => Number(row.isle_id)),
+      presentFortKeys: rows.map((row) => stormFortKey(row.position_x, row.position_y)),
     };
   }
 

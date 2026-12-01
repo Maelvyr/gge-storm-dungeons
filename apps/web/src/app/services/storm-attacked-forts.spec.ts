@@ -1,13 +1,25 @@
-import { pruneAttackedForts, toggleAttackedFort } from './storm-attacked-forts';
+import { pruneAttackedForts, stormFortKey, toggleAttackedFort } from './storm-attacked-forts';
 
 describe('storm attacked forts', () => {
+  it('uses the map position as the fort identity, not the level isle id', () => {
+    const first = stormFortKey(614, 646);
+    const second = stormFortKey(673, 633);
+
+    expect(toggleAttackedFort([], first)).toEqual([first]);
+    expect(toggleAttackedFort([], second)).toEqual([second]);
+    expect(first).not.toBe(second);
+  });
+
   it('toggles a fort mark on and off', () => {
-    const marked = toggleAttackedFort([], 42);
-    expect(marked).toEqual([42]);
-    expect(toggleAttackedFort(marked, 42)).toEqual([]);
+    const key = stormFortKey(614, 646);
+    const marked = toggleAttackedFort([], key);
+    expect(marked).toEqual([key]);
+    expect(toggleAttackedFort(marked, key)).toEqual([]);
   });
 
   it('keeps only forts that still exist in the current data', () => {
-    expect(pruneAttackedForts([42, 43, 44], [42, 44])).toEqual([42, 44]);
+    const first = stormFortKey(614, 646);
+    const second = stormFortKey(673, 633);
+    expect(pruneAttackedForts([first, second], [first])).toEqual([first]);
   });
 });

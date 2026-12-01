@@ -769,7 +769,7 @@ export interface ApiStormIsle {
 
 export interface ApiStormFortsResponse extends ApiGenericResponse {
   forts: ApiStormFort[];
-  presentIsleIds: number[];
+  presentFortKeys: string[];
 }
 
 export interface ApiStormIslesResponse extends ApiGenericResponse {
