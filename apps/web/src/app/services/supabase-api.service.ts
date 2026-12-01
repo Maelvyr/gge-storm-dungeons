@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { createClient, SupabaseClient } from '@supabase/supabase-js';
 import { environment } from '../../environments/environment';
 import type { DungeonsListQuery, StormFortsListQuery, StormIslesListQuery } from './api-rest.service';
+import { resolveStormIsleState } from './storm-isle-filter';
 import {
   ApiDungeonsByPlayerIdResponse,
   ApiDungeonsMetaResponse,
@@ -151,13 +152,13 @@ export class SupabaseApiService {
     const rows = (await this.rows('v_storm_isles')) as ApiStormIsle[];
     const origin = await this.origin(query.nearPlayerName);
     const maxDistance = query.maxDistance ?? null;
-    const state = query.filterByState === null ? null : String(query.filterByState);
+    const state = resolveStormIsleState(query.filterByState);
     const isleIds = query.filterByIsleIds ?? null;
     const occupier = query.filterByOccupierName?.trim().toLowerCase() ?? null;
 
     const filtered = rows.filter((row) => {
       if (isleIds !== null && !isleIds.includes(Number(row.isle_id))) return false;
-      if (state !== null && String(row.state) !== state) return false;
+      if (state !== null && Number(row.state) !== state) return false;
       if (occupier && !String(row.occupier_name ?? '').toLowerCase().includes(occupier)) return false;
       if (origin) {
         const distance = this.simpleDistance(row, origin);
