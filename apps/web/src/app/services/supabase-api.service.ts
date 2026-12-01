@@ -145,6 +145,7 @@ export class SupabaseApiService {
       duration: '0ms',
       pagination: this.pagination(query.page, query.size, sorted.length, pageRows.length),
       forts: pageRows,
+      presentIsleIds: rows.map((row) => Number(row.isle_id)),
     };
   }
 

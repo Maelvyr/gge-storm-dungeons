@@ -37,6 +37,7 @@ import { CooldownPipe } from '@ggetracker-pipes/cooldown.pipe';
 import { DurationPipe } from '@ggetracker-pipes/duration.pipe';
 import { LocalStorageService } from '@ggetracker-services/local-storage.service';
 import { ServerService } from '@ggetracker-services/server.service';
+import { pruneAttackedForts, toggleAttackedFort } from '@ggetracker-services/storm-attacked-forts';
 import { TranslateModule } from '@ngx-translate/core';
 import { LucideAngularModule, MessageCircleQuestion, Search, X } from 'lucide-angular';
 import { StormMapComponent, StormMapFocus } from './storm-map/storm-map.component';
@@ -92,6 +93,7 @@ export class StormTrackerComponent extends GenericComponent implements OnInit, O
   public mapFocus: StormMapFocus | null = null;
   public forts: StormFortRow[] = [];
   public isles: StormIsleRow[] = [];
+  public attackedForts = new Set<number>();
   public stormMeta: ApiStormMetaResponse | null = null;
 
   public headers: [string, string, string, boolean][] = [];
@@ -182,6 +184,42 @@ export class StormTrackerComponent extends GenericComponent implements OnInit, O
 
   public isSunk(fort: StormFortRow): boolean {
     return fort.attacksLeft <= 0;
+  }
+
+  public isFortAttacked(fort: StormFortRow): boolean {
+    return this.attackedForts.has(fort.isleId);
+  }
+
+  public toggleFortAttacked(fort: StormFortRow): void {
+    const key = this.attackedStorageKey();
+    const next = toggleAttackedFort([...this.attackedForts], fort.isleId);
+    this.attackedForts = new Set(next);
+    this.localStorage.setItem(key, JSON.stringify(next));
+    this.cdr.markForCheck();
+  }
+
+  private attackedStorageKey(): string {
+    return `stormAttackedForts:${this.serverService.currentServer?.name ?? 'default'}`;
+  }
+
+  private readAttackedForts(key: string): number[] {
+    const raw = this.localStorage.getItem(key);
+    if (!raw) return [];
+    try {
+      const parsed = JSON.parse(raw);
+      if (!Array.isArray(parsed)) return [];
+      return parsed.map(Number).filter((id) => Number.isFinite(id));
+    } catch {
+      return [];
+    }
+  }
+
+  private syncAttackedForts(presentIsleIds: number[]): void {
+    const key = this.attackedStorageKey();
+    const stored = this.readAttackedForts(key);
+    const pruned = pruneAttackedForts(stored, presentIsleIds);
+    this.attackedForts = new Set(pruned);
+    if (pruned.length !== stored.length) this.localStorage.setItem(key, JSON.stringify(pruned));
   }
 
   public get isServerAllowed(): boolean {
@@ -595,6 +633,7 @@ export class StormTrackerComponent extends GenericComponent implements OnInit, O
     this.responseTime = result.response;
     this.applyPagination(result.data);
     this.forts = this.mapFortsFromApi(result.data);
+    this.syncAttackedForts(result.data.presentIsleIds);
   }
 
   private async loadIsles(): Promise<void> {
