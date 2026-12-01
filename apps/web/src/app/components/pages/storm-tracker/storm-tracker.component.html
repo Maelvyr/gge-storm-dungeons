@@ -135,7 +135,16 @@
                 </td>
                 <td class="col-name">
                   <div class="d-flex align-items-center justify-content-center gap-2">
-                    <img [src]="fort.image" [alt]="'Forteresses des tempêtes' | translate" class="storm-thumb" />
+                    <button type="button" class="storm-attack-toggle" [class.storm-attack-toggle--done]="isFortAttacked(fort)"
+                      [attr.aria-pressed]="isFortAttacked(fort)"
+                      [attr.aria-label]="isFortAttacked(fort) ? 'Atacada' : 'Marcar como atacada'"
+                      [title]="isFortAttacked(fort) ? 'Atacada' : 'Marcar como atacada'"
+                      (click)="toggleFortAttacked(fort)">
+                      <img [src]="fort.image" [alt]="'Forteresses des tempêtes' | translate" class="storm-thumb" />
+                      @if (isFortAttacked(fort)) {
+                      <span class="storm-attack-x" aria-hidden="true">×</span>
+                      }
+                    </button>
                     <div class="text-start">
                       @if (fort.definition) {
                       <div class="storm-level" [attr.data-level]="fort.definition.level">
