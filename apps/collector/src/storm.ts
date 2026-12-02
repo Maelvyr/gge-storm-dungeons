@@ -1,5 +1,6 @@
 import { gaa, isOk, sleep, waitForReady } from './game';
 import { recordRun, supabase } from './db';
+import { publishSyncEvent } from './sync-event';
 import { env } from './env';
 import { stormDelayMs, stormIncompleteMessage, stormScanComplete } from './storm-status';
 
@@ -278,6 +279,7 @@ export async function runStorm(): Promise<number> {
     return scan.forts.length + scan.isles.length;
   });
 
+  if (!error) await publishSyncEvent('storm');
   if (error) console.error('Storm job failed:', error instanceof Error ? error.message : error);
   return typeof value === 'number' ? value : 0;
 }
