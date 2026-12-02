@@ -43,6 +43,10 @@ export class SupabaseApiService {
   );
   private readonly cache = new Map<string, { at: number; rows: any[] }>();
 
+  public get realtimeClient(): SupabaseClient {
+    return this.client;
+  }
+
   private async rows(view: string, ttl = CACHE_TTL_MS): Promise<any[]> {
     const cached = this.cache.get(view);
     if (cached && Date.now() - cached.at < ttl) return cached.rows;

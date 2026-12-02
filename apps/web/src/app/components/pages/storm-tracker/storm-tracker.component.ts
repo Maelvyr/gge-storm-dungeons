@@ -37,10 +37,13 @@ import { CooldownPipe } from '@ggetracker-pipes/cooldown.pipe';
 import { DurationPipe } from '@ggetracker-pipes/duration.pipe';
 import { LocalStorageService } from '@ggetracker-services/local-storage.service';
 import { ServerService } from '@ggetracker-services/server.service';
+import { shouldRefreshForSyncEvent } from '@ggetracker-services/sync-events';
+import { SyncEventsService } from '@ggetracker-services/sync-events.service';
 import { pruneAttackedForts, stormFortKey, toggleAttackedFort } from '@ggetracker-services/storm-attacked-forts';
 import { TranslateModule } from '@ngx-translate/core';
 import { LucideAngularModule, MessageCircleQuestion, Search, X } from 'lucide-angular';
 import { StormMapComponent, StormMapFocus } from './storm-map/storm-map.component';
+import { Subscription } from 'rxjs';
 
 /** A fort row joined with its in-game configuration */
 interface StormFortRow extends StormFort {
@@ -150,9 +153,20 @@ export class StormTrackerComponent extends GenericComponent implements OnInit, O
   public maxDistance: number | null = null;
 
   private readonly localStorage = inject(LocalStorageService);
+  private readonly syncEvents = inject(SyncEventsService);
   private readonly cdr = inject(ChangeDetectorRef);
   private readonly stormMap = viewChild(StormMapComponent);
   private isListStale = false;
+  private syncSubscription: Subscription | null = null;
+  private syncDebounceTimer: ReturnType<typeof setTimeout> | null = null;
+  private fallbackTimer: ReturnType<typeof setInterval> | null = null;
+  private pendingSyncRefresh = false;
+  private readonly visibilityHandler = (): void => {
+    if (document.visibilityState === 'visible' && this.pendingSyncRefresh) {
+      this.pendingSyncRefresh = false;
+      this.scheduleSyncRefresh();
+    }
+  };
 
   constructor() {
     super();
@@ -161,17 +175,34 @@ export class StormTrackerComponent extends GenericComponent implements OnInit, O
     this.resetHeaders();
   }
 
-  private autoRefreshTimer: ReturnType<typeof setInterval> | null = null;
-
   public ngOnInit(): void {
     void this.loadInitialData();
-    this.autoRefreshTimer = setInterval(() => {
+    this.syncSubscription = this.syncEvents.events$.subscribe((event) => {
+      if (shouldRefreshForSyncEvent(event, 'storm')) this.scheduleSyncRefresh();
+    });
+    this.fallbackTimer = setInterval(() => {
       if (!this.isInLoading && document.visibilityState === 'visible') this.refresh();
-    }, 30_000);
+    }, 300_000);
+    document.addEventListener('visibilitychange', this.visibilityHandler);
   }
 
   public ngOnDestroy(): void {
-    if (this.autoRefreshTimer) clearInterval(this.autoRefreshTimer);
+    this.syncSubscription?.unsubscribe();
+    if (this.syncDebounceTimer) clearTimeout(this.syncDebounceTimer);
+    if (this.fallbackTimer) clearInterval(this.fallbackTimer);
+    document.removeEventListener('visibilitychange', this.visibilityHandler);
+  }
+
+  private scheduleSyncRefresh(): void {
+    if (document.visibilityState !== 'visible') {
+      this.pendingSyncRefresh = true;
+      return;
+    }
+    if (this.syncDebounceTimer) clearTimeout(this.syncDebounceTimer);
+    this.syncDebounceTimer = setTimeout(() => {
+      this.syncDebounceTimer = null;
+      if (!this.isInLoading) this.refresh();
+    }, 1000);
   }
 
   public get allowedServers(): string[] {
