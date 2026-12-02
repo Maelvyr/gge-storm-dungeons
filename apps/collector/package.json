@@ -14,7 +14,8 @@
     "typecheck": "tsc --noEmit",
     "init": "tsx src/index.ts --once init",
     "sync:players": "tsx src/sync-players.ts",
-    "test:attack": "node ../../scripts/test-dungeon-attack.mjs"
+    "test:attack": "node ../../scripts/test-dungeon-attack.mjs",
+    "test:sync-event": "tsx --test test/sync-event.test.ts"
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.49.4",

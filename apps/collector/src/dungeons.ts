@@ -2,6 +2,7 @@ import { gaa, isOk, sleep, waitForReady } from './game';
 import { env } from './env';
 import { detectDungeonAttack } from './dungeon-attack';
 import { recordRun, supabase } from './db';
+import { publishSyncEvent } from './sync-event';
 
 const MAP_SIZE = 1286;
 const DUNGEON_OBJECT_ID = 11;
@@ -141,6 +142,7 @@ export async function runDungeons(): Promise<number> {
     return rows.length;
   });
 
+  if (!error) await publishSyncEvent('dungeons');
   if (error) console.error('Dungeons job failed:', error instanceof Error ? error.message : error);
   return typeof value === 'number' ? value : 0;
 }

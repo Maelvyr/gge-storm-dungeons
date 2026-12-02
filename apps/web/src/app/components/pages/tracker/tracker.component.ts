@@ -1,5 +1,5 @@
 import { DatePipe, NgClass } from '@angular/common';
-import { Component, OnDestroy, inject } from '@angular/core';
+import { Component, OnDestroy, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { GenericComponent } from '@ggetracker-components/generic/generic.component';
 import { SearchbarComponent } from '@ggetracker-components/searchbar/searchbar.component';
@@ -23,10 +23,13 @@ import { CooldownPipe } from '@ggetracker-pipes/cooldown.pipe';
 import { DurationPipe } from '@ggetracker-pipes/duration.pipe';
 import { LocalStorageService } from '@ggetracker-services/local-storage.service';
 import { ServerService } from '@ggetracker-services/server.service';
+import { shouldRefreshForSyncEvent } from '@ggetracker-services/sync-events';
+import { SyncEventsService } from '@ggetracker-services/sync-events.service';
 import { TranslateModule } from '@ngx-translate/core';
 import { LucideAngularModule, MessageCircleQuestion, Search, X } from 'lucide-angular';
 import { DUNGEON_REALMS, DungeonMapComponent, DungeonMapFocus } from './dungeon-map/dungeon-map.component';
 import Modal from 'bootstrap/js/dist/modal';
+import { Subscription } from 'rxjs';
 
 interface DungeonAttackHistory extends ApiDungeonsAttackHistory {
   image: string;
@@ -56,7 +59,7 @@ interface DungeonAttackHistory extends ApiDungeonsAttackHistory {
   templateUrl: './tracker.component.html',
   styleUrl: './tracker.component.css',
 })
-export class TrackerComponent extends GenericComponent implements OnDestroy {
+export class TrackerComponent extends GenericComponent implements OnInit, OnDestroy {
   public realms: KingdomRealm[] = [
     { key: '2', label: 'Le Glacier éternel', translated: '' },
     { key: '1', label: 'Les Sables brûlants', translated: '' },
@@ -110,7 +113,18 @@ export class TrackerComponent extends GenericComponent implements OnDestroy {
   public selectedRealm: string[] = ['2'];
   public filterByKid: string[] = ['2'];
   private readonly localStorage = inject(LocalStorageService);
+  private readonly syncEvents = inject(SyncEventsService);
   private isListStale = false;
+  private syncSubscription: Subscription | null = null;
+  private syncDebounceTimer: ReturnType<typeof setTimeout> | null = null;
+  private fallbackTimer: ReturnType<typeof setInterval> | null = null;
+  private pendingSyncRefresh = false;
+  private readonly visibilityHandler = (): void => {
+    if (document.visibilityState === 'visible' && this.pendingSyncRefresh) {
+      this.pendingSyncRefresh = false;
+      this.scheduleSyncRefresh();
+    }
+  };
 
   constructor() {
     super();
@@ -349,16 +363,33 @@ export class TrackerComponent extends GenericComponent implements OnDestroy {
     void this.getData();
   }
 
-  private autoRefreshTimer: ReturnType<typeof setInterval> | null = null;
-
   public ngOnInit(): void {
-    this.autoRefreshTimer = setInterval(() => {
+    this.syncSubscription = this.syncEvents.events$.subscribe((event) => {
+      if (shouldRefreshForSyncEvent(event, 'dungeons')) this.scheduleSyncRefresh();
+    });
+    this.fallbackTimer = setInterval(() => {
       if (!this.isInLoading && document.visibilityState === 'visible') this.refresh();
-    }, 30_000);
+    }, 300_000);
+    document.addEventListener('visibilitychange', this.visibilityHandler);
   }
 
   public ngOnDestroy(): void {
-    if (this.autoRefreshTimer) clearInterval(this.autoRefreshTimer);
+    this.syncSubscription?.unsubscribe();
+    if (this.syncDebounceTimer) clearTimeout(this.syncDebounceTimer);
+    if (this.fallbackTimer) clearInterval(this.fallbackTimer);
+    document.removeEventListener('visibilitychange', this.visibilityHandler);
+  }
+
+  private scheduleSyncRefresh(): void {
+    if (document.visibilityState !== 'visible') {
+      this.pendingSyncRefresh = true;
+      return;
+    }
+    if (this.syncDebounceTimer) clearTimeout(this.syncDebounceTimer);
+    this.syncDebounceTimer = setTimeout(() => {
+      this.syncDebounceTimer = null;
+      if (!this.isInLoading) this.refresh();
+    }, 1000);
   }
 
   public refresh(): void {
