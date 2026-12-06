@@ -1,3 +1,8 @@
+<app-layered-scene scene="archipelago" class="storm-tracker-scene" />
+<div class="container my-3 storms">
+  <header class="storm-tracker-hero">
+    <h1>{{ 'Îles orageuses' | translate }}</h1>
+  </header>
 <div class="container my-3 storms">
   <div class="row">
     <div class="col-12" [ngClass]="{'loading': isInLoading}">
@@ -95,10 +100,7 @@
           }
 
           @if (serverService.currentServer && !allowedServers.includes(serverService.currentServer.name)) {
-          <div class="storm-notice">
-            <i class="fa-solid fa-circle-info"></i>
-            <em>{{ 'server-not-available' | translate: { server: (serverService.currentServer.name) } }}</em>
-          </div>
+          <app-server-unavailable-notice class="my-2" [server]="serverService.currentServer.name" />
           }
 
           @if (view === 'list' && isServerAllowed) {

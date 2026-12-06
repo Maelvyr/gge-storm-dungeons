@@ -6,6 +6,7 @@ import { ModalFormGroupComponent } from '@ggetracker-components/modal-form-group
 import { SearchbarComponent } from '@ggetracker-components/searchbar/searchbar.component';
 import { SelectComponent } from '@ggetracker-components/select/select.component';
 import { TableComponent } from '@ggetracker-components/table/table.component';
+import { LayeredSceneComponent } from '@ggetracker-components/layered-scene/layered-scene.component';
 import { RealmMapLocateRequest } from '@ggetracker-components/realm-map/realm-map.models';
 import { TrackerView, ViewSwitchComponent } from '@ggetracker-components/view-switch/view-switch.component';
 import {
@@ -39,6 +40,7 @@ import { LocalStorageService } from '@ggetracker-services/local-storage.service'
 import { ServerService } from '@ggetracker-services/server.service';
 import { shouldRefreshForSyncEvent } from '@ggetracker-services/sync-events';
 import { SyncEventsService } from '@ggetracker-services/sync-events.service';
+import { ServerUnavailableNoticeComponent } from '@ggetracker-components/server-unavailable-notice/server-unavailable-notice.component';
 import { pruneAttackedForts, stormFortKey, toggleAttackedFort } from '@ggetracker-services/storm-attacked-forts';
 import { TranslateModule } from '@ngx-translate/core';
 import { LucideAngularModule, MessageCircleQuestion, Search, X } from 'lucide-angular';
@@ -60,6 +62,8 @@ interface StormIsleRow extends StormIsle {
 @Component({
   selector: 'app-storm-tracker',
   imports: [
+    LayeredSceneComponent,
+    ServerUnavailableNoticeComponent,
     NgClass,
     TableComponent,
     LucideAngularModule,

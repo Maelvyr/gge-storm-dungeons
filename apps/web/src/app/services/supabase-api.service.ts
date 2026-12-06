@@ -277,9 +277,9 @@ export class SupabaseApiService {
     return { last_scan_at: rows[0]?.last_scan_at ?? null };
   }
 
-  public async dungeonsByPlayer(playerId: number): Promise<ApiDungeonsByPlayerIdResponse> {
+  public async dungeonsByPlayer(playerId: number, lastDays = 30): Promise<ApiDungeonsByPlayerIdResponse> {
     const raw = Number(String(playerId).replace(/212$/, ''));
-    const since = new Date(Date.now() - 30 * 24 * 3_600_000).toISOString();
+    const since = new Date(Date.now() - lastDays * 24 * 3_600_000).toISOString();
     const { data, error } = await this.client
       .from('v_dungeons_history')
       .select('kid,position_x,position_y,attacked_at')

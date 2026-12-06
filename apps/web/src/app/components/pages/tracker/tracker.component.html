@@ -1,3 +1,8 @@
+<app-layered-scene scene="fortresses" class="dungeon-scene" />
+<div class="container my-3 dungeons">
+  <header class="dungeon-hero">
+    <h1>{{ 'Forteresses' | translate }}</h1>
+  </header>
 <div class="container my-3 dungeons">
   <div class="row">
     <div class="col-12" [ngClass]="{'loading': isInLoading}">
@@ -74,14 +79,7 @@
         </div>
         }
         @if (serverService.currentServer && !allowedServers.includes(serverService.currentServer.name)) {
-        <div class="row my-2 special-bg">
-          <div class="col-12">
-            <i class="fa-solid fa-info-circle text-muted me-1"></i>
-            <span class="text-black">
-              <em>{{ 'server-not-available' | translate: { server: (serverService.currentServer.name) } }}</em>
-            </span>
-          </div>
-        </div>
+        <app-server-unavailable-notice class="my-2" [server]="serverService.currentServer.name" />
         }
         @if (view === 'list' && dungeonsMeta && dungeonsMeta.last_scan_at) {
         <div class="dungeons-status">
@@ -158,9 +156,9 @@
                   {{ dungeon.playerName }}
                   <button type="button" class="pointer modal-info button-reset"
                     [title]="'Cliquez pour plus d\'informations' | translate"
-                    (click)="getDungeonsByPlayerId(dungeon)"
+                    (click)="selectAttackHistoryPlayer(dungeon.playerId, dungeon.playerName)"
                     data-bs-toggle="modal"
-                    data-bs-target="#dungeonHistoryModal">
+                    data-bs-target="#dungeonHistoryModalNew">
                     <i class="fa-solid fa-history ms-1" aria-hidden="true"></i>
                   </button>
                 </span>
@@ -395,3 +393,23 @@
     <td>{{ attack.attacked_at | date:'short' }}</td>
   </tr>
 </ng-template>
+
+
+<div class="modal fade" id="dungeonHistoryModalNew" tabindex="-1" aria-labelledby="dungeonHistoryModalNewLabel"
+  aria-hidden="true">
+  <div class="modal-dialog modal-xl modal-dialog-scrollable">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="dungeonHistoryModalNewLabel">
+          <i class="fa-solid fa-clock-rotate-left"></i>
+          <span class="text-truncate">{{ 'Historique des attaques' | translate }} - {{ selectedPlayerName }}</span>
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"
+          [attr.aria-label]="'Fermer' | translate"></button>
+      </div>
+      <div class="modal-body">
+        <app-dungeon-attack-history [playerId]="historyPlayerId" (locate)="locateOnMap($event)" />
+      </div>
+    </div>
+  </div>
+</div>
