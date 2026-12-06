@@ -1,0 +1,85 @@
+{
+  "width": 1920,
+  "height": 720,
+  "layers": [
+    {
+      "kind": "image",
+      "id": "rift",
+      "x": 0,
+      "y": 0,
+      "width": 1920,
+      "height": 720,
+      "depth": 0.5
+    },
+    {
+      "kind": "light",
+      "id": "riftglow",
+      "x": 1100,
+      "y": -110,
+      "width": 760,
+      "height": 760,
+      "scale": 4,
+      "depth": 0.5
+    },
+    {
+      "kind": "light",
+      "id": "fireglow-maw",
+      "x": 1125,
+      "y": 305,
+      "width": 240,
+      "height": 240,
+      "scale": 4,
+      "depth": 0.5
+    },
+    {
+      "kind": "volley",
+      "x": 590,
+      "y": 515,
+      "toX": 1250,
+      "toY": 330,
+      "arc": 210,
+      "spread": 260,
+      "depth": 0.5
+    },
+    {
+      "kind": "volley",
+      "x": 1060,
+      "y": 525,
+      "toX": 1420,
+      "toY": 300,
+      "arc": 150,
+      "spread": 280,
+      "depth": 0.5
+    },
+    {
+      "kind": "volley",
+      "x": 760,
+      "y": 520,
+      "toX": 1340,
+      "toY": 380,
+      "arc": 120,
+      "spread": 30,
+      "depth": 0.5
+    },
+    {
+      "kind": "volley",
+      "x": 1640,
+      "y": 575,
+      "toX": 1640,
+      "toY": 250,
+      "arc": 70,
+      "spread": 30,
+      "depth": 0.5
+    },
+    {
+      "kind": "light",
+      "id": "motes-rift",
+      "x": 830,
+      "y": -220,
+      "width": 1040,
+      "height": 1040,
+      "scale": 4,
+      "depth": 0.9
+    }
+  ]
+}

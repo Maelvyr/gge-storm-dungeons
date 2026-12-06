@@ -1,0 +1,24 @@
+<div class="event-header col">
+  <h2 class="event-title">
+    {{ eventName() | translate | titlecase }}
+    <span class="event-icon-wrapper">
+      <img class="event-icon" src="/assets/{{ eventType() }}-icon.png" alt="{{ eventType() }} Icon">
+    </span>
+  </h2>
+
+  <div class="event-info-box">
+    <div class="event-info-item">
+      <svg [lucideIcon]="CalendarDays" class="lucide-icon"></svg>
+      <span>
+        {{ 'Événement du 0 au 0' | translate: { start: (from() | date: (dateFormat() | translate)), end: (to() | date: (dateFormat() | translate)) } }}
+      </span>
+    </div>
+
+    <div class="event-info-item">
+      <svg [lucideIcon]="Users" class="lucide-icon"></svg>
+      <span>
+        {{ nbPlayers() | formatNumber }} {{ 'Joueurs' | translate | lowercase }}
+      </span>
+    </div>
+  </div>
+</div>
