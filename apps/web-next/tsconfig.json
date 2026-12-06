@@ -1,0 +1,59 @@
+/* To learn more about this file see: https://angular.io/config/tsconfig. */
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "outDir": "./dist/out-tsc",
+    "strict": true,
+    "paths": {
+      "@ggetracker-pipes/*": [
+        "./src/app/pipes/*"
+      ],
+      "@ggetracker-resolvers/*": [
+        "./src/app/resolvers/*"
+      ],
+      "@ggetracker-services/*": [
+        "./src/app/services/*"
+      ],
+      "@ggetracker-interfaces/*": [
+        "./src/app/interfaces/*"
+      ],
+      "@ggetracker-modules/*": [
+        "./src/app/modules/*"
+      ],
+      "@ggetracker-pages/*": [
+        "./src/app/components/pages/*"
+      ],
+      "@ggetracker-components/*": [
+        "./src/app/components/*"
+      ],
+      "environments/*": [
+        "./src/environments/*"
+      ]
+    },
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "sourceMap": true,
+    "declaration": false,
+    "experimentalDecorators": true,
+    "moduleResolution": "bundler",
+    "resolveJsonModule": true,
+    "importHelpers": true,
+    "target": "es2022",
+    "module": "es2022",
+    "useDefineForClassFields": false,
+    "lib": [
+      "es2022",
+      "dom"
+    ]
+  },
+  "angularCompilerOptions": {
+    "enableI18nLegacyMessageIdFormat": false,
+    "strictInjectionParameters": true,
+    "strictInputAccessModifiers": true,
+    "strictTemplates": true
+  }
+}

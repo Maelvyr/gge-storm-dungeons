@@ -1,0 +1,81 @@
+{
+  "name": "gge-tracker",
+  "version": "26.12.04",
+  "engines": {
+    "node": ">=24.15"
+  },
+  "scripts": {
+    "ng": "ng",
+    "icons": "node scripts/font-awesome-subset.mjs",
+    "prestart": "npm run icons",
+    "start": "ng serve --host 0.0.0.0",
+    "prebuild": "npm run icons",
+    "build": "ng build --configuration production",
+    "prebuild:dev": "npm run icons",
+    "build:dev": "ng build --configuration development",
+    "prewatch": "npm run icons",
+    "watch": "ng build --watch --configuration development",
+    "lint": "ng lint && node scripts/check-spa-routes.mjs && node scripts/cloudflare-cache-rule.mjs",
+    "test": "vitest run"
+  },
+  "private": true,
+  "dependencies": {
+    "@angular/cdk": "^22.3.0",
+    "@angular/common": "^22.3.0",
+    "@angular/compiler": "^22.3.0",
+    "@angular/core": "^22.3.0",
+    "@angular/forms": "^22.3.0",
+    "@angular/platform-browser": "^22.3.0",
+    "@angular/router": "^22.3.0",
+    "@angular/service-worker": "^22.3.0",
+    "@fontsource-variable/inter": "5.3.0",
+    "@fontsource/new-rocker": "^5.3.0",
+    "@fontsource/outfit": "^5.3.0",
+    "@fortawesome/fontawesome-free": "^7.3.1",
+    "@lucide/angular": "^1.85.0",
+    "@lucide/icons": "^1.85.0",
+    "@ng-select/ng-select": "^24.2.1",
+    "@ngx-translate/core": "^18.1.0",
+    "@supabase/supabase-js": "^2.120.0",
+    "apexcharts": "^8.10.0",
+    "bootstrap": "^5.3.9",
+    "date-fns": "^4.1.0",
+    "katex": "^0.19.1",
+    "leaflet": "^1.9.4",
+    "ng-apexcharts": "^3.2.0",
+    "rxjs": "^7.8.2",
+    "tslib": "^2.3.0",
+    "write-excel-file": "^4.1.1",
+    "zone.js": "~0.16.3"
+  },
+  "devDependencies": {
+    "@angular-eslint/eslint-plugin": "^22.8.0",
+    "@angular-eslint/eslint-plugin-template": "^22.8.0",
+    "@angular-eslint/template-parser": "^22.8.0",
+    "@angular/build": "^22.3.0",
+    "@angular/cli": "^22.3.0",
+    "@angular/compiler-cli": "^22.3.0",
+    "@angular/localize": "^22.3.0",
+    "@types/javascript-color-gradient": "^2.4.2",
+    "@types/leaflet": "^1.9.23",
+    "@types/node": "^26.6.11",
+    "angular-eslint": "22.8.0",
+    "eslint": "^10.16.0",
+    "eslint-plugin-prettier": "^5.5.7",
+    "eslint-plugin-unicorn": "^80.0.0",
+    "prettier": "^3.10.1",
+    "subset-font": "2.9.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.74.0",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "uuid": "^11.1.1"
+  },
+  "allowScripts": {
+    "@parcel/watcher": false,
+    "esbuild": false,
+    "lmdb": false,
+    "msgpackr-extract": false
+  }
+}

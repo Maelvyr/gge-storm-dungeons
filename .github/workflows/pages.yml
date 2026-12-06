@@ -21,25 +21,28 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          node-version: 24
           cache: npm
-          cache-dependency-path: apps/web/package-lock.json
+          cache-dependency-path: apps/web-next/package-lock.json
       - name: Install
-        working-directory: apps/web
+        working-directory: apps/web-next
         run: npm ci --no-audit --no-fund
+      - name: Test
+        working-directory: apps/web-next
+        run: npm test
       - name: Build
-        working-directory: apps/web
-        run: npm run build -- --base-href="/${{ github.event.repository.name }}/" --output-path=dist
+        working-directory: apps/web-next
+        run: npm run build -- --base-href="/${{ github.event.repository.name }}/"
       - name: Rewrite absolute asset paths for the project site
-        working-directory: apps/web
-        run: node scripts/rewrite-assets.mjs dist/browser "/${{ github.event.repository.name }}/"
+        working-directory: apps/web-next
+        run: node scripts/rewrite-assets.mjs dist/gge-tracker-frontend/browser "/${{ github.event.repository.name }}/"
       - name: SPA fallback
-        working-directory: apps/web
-        run: cp dist/browser/index.html dist/browser/404.html
+        working-directory: apps/web-next
+        run: cp dist/gge-tracker-frontend/browser/index.html dist/gge-tracker-frontend/browser/404.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: apps/web/dist/browser
+          path: apps/web-next/dist/gge-tracker-frontend/browser
 
   deploy:
     needs: build

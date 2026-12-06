@@ -1,0 +1,6 @@
+{
+  "repo": "https://github.com/gge-tracker/gge-tracker.git",
+  "ref": "c190cd47c8e74bac97716a976a9032dcacff95a2",
+  "frontendPath": "gge-tracker-frontend",
+  "targetPath": "apps/web-next"
+}
