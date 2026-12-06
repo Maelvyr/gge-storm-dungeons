@@ -27,6 +27,9 @@ jobs:
       - name: Install
         working-directory: apps/web-next
         run: npm ci --no-audit --no-fund
+      - name: Test
+        working-directory: apps/web-next
+        run: npm test
       - name: Build
         working-directory: apps/web-next
         run: npm run build -- --base-href="/${{ github.event.repository.name }}/"

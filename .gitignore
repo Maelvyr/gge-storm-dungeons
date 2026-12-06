@@ -11,3 +11,6 @@ apps/collector/dist/
 apps/web/dist/
 apps/web/dist-*/
 apps/web/.angular/
+
+# Upstream frontend sync cache
+.cache/
