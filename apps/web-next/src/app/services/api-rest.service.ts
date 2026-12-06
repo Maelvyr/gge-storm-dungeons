@@ -630,17 +630,9 @@ export class ApiRestService {
    * Get the last updates from the API
    * @returns A promise that resolves to the last updates data
    */
-  public async getLastUpdates(notUpdateLocation = true): Promise<ApiResponse<ApiLastUpdates>> {
-    const response = await this.apiFetch<ApiLastUpdates>(`${ApiRestService.apiUrl}`, notUpdateLocation);
-    if (!response.success) return response;
-    return { success: true, data: response.data };
+  public async getLastUpdates(_notUpdateLocation = true): Promise<ApiResponse<ApiLastUpdates>> {
+    return this.fromSupabase(() => this.supabaseApi.lastUpdates());
   }
-
-  /**
-   * Get the player data from the API by their name or ID
-   * @param search The name or ID of the player to search for
-   * @returns A promise that resolves to the player data
-   */
   public async getPlayer(search: string): Promise<ApiResponse<ApiPlayerSearchResponse>> {
     const response = await this.apiFetch<ApiPlayerSearchResponse>(`${ApiRestService.apiUrl}players/${search}`);
     if (!response.success) return response;
