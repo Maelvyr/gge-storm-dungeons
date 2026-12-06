@@ -5,6 +5,7 @@ import { GenericComponent } from '@ggetracker-components/generic/generic.compone
 import { SearchbarComponent } from '@ggetracker-components/searchbar/searchbar.component';
 import { SelectComponent } from '@ggetracker-components/select/select.component';
 import { TableComponent } from '@ggetracker-components/table/table.component';
+import { LayeredSceneComponent } from '@ggetracker-components/layered-scene/layered-scene.component';
 import { RealmMapLocateRequest } from '@ggetracker-components/realm-map/realm-map.models';
 import { TrackerView, ViewSwitchComponent } from '@ggetracker-components/view-switch/view-switch.component';
 import { ModalFormGroupComponent } from '@ggetracker-components/modal-form-group/modal-form-group.component';
@@ -25,9 +26,11 @@ import { LocalStorageService } from '@ggetracker-services/local-storage.service'
 import { ServerService } from '@ggetracker-services/server.service';
 import { shouldRefreshForSyncEvent } from '@ggetracker-services/sync-events';
 import { SyncEventsService } from '@ggetracker-services/sync-events.service';
+import { ServerUnavailableNoticeComponent } from '@ggetracker-components/server-unavailable-notice/server-unavailable-notice.component';
 import { TranslateModule } from '@ngx-translate/core';
 import { LucideAngularModule, MessageCircleQuestion, Search, X } from 'lucide-angular';
 import { DUNGEON_REALMS, DungeonMapComponent, DungeonMapFocus } from './dungeon-map/dungeon-map.component';
+import { DungeonAttackHistoryComponent, DungeonLocation } from './dungeon-attack-history/dungeon-attack-history.component';
 import Modal from 'bootstrap/js/dist/modal';
 import { Subscription } from 'rxjs';
 
@@ -39,6 +42,8 @@ interface DungeonAttackHistory extends ApiDungeonsAttackHistory {
 @Component({
   selector: 'app-tracker',
   imports: [
+    LayeredSceneComponent,
+    ServerUnavailableNoticeComponent,
     NgClass,
     TableComponent,
     LucideAngularModule,
@@ -50,6 +55,7 @@ interface DungeonAttackHistory extends ApiDungeonsAttackHistory {
     FormsModule,
     DatePipe,
     ModalTableComponent,
+    DungeonAttackHistoryComponent,
     ModalFormGroupComponent,
     ChartsWrapperComponent,
     DungeonMapComponent,
@@ -72,6 +78,7 @@ export class TrackerComponent extends GenericComponent implements OnInit, OnDest
   public mapFocus: DungeonMapFocus | null = null;
   public playerDungeonAttackHistory: DungeonAttackHistory[] = [];
   public selectedPlayerName: string | null = null;
+  public historyPlayerId: number | null = null;
   public activeTab: 'list' | 'graph' = 'list';
   public attackChart: ChartAdvancedOptions | null = null;
   public attacksPerDayChart: ChartAdvancedOptions | null = null;
@@ -179,9 +186,26 @@ export class TrackerComponent extends GenericComponent implements OnInit, OnDest
   }
 
   public openAttackHistory(attacker: { playerId: string; playerName: string }): void {
-    void this.loadAttackHistory(Number(attacker.playerId), attacker.playerName);
-    const modal = document.querySelector('#dungeonHistoryModal');
+    this.selectAttackHistoryPlayer(Number(attacker.playerId), attacker.playerName);
+  }
+
+  public selectAttackHistoryPlayer(playerId: number | undefined, playerName: string | undefined): void {
+    if (playerId === undefined) return;
+    this.historyPlayerId = playerId;
+    this.selectedPlayerName = playerName ?? '?';
+    const modal = document.querySelector('#dungeonHistoryModalNew');
     if (modal) Modal.getOrCreateInstance(modal).show();
+  }
+
+  public locateOnMap(location: DungeonLocation): void {
+    this.mapRealmId = location.kid;
+    this.mapFocus = {
+      id: `${location.kid}:${location.x}:${location.y}`,
+      kingdomId: location.kid,
+      x: location.x,
+      y: location.y,
+    };
+    this.setView('map');
   }
 
   public async getDungeonsByPlayerId(dungeon: Dungeon): Promise<void> {

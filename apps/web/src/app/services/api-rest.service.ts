@@ -225,9 +225,12 @@ export class ApiRestService {
     return { success: true, data: catalog };
   }
 
-  public async getDungeonsByPlayerId(playerId: number): Promise<ApiResponse<ApiDungeonsByPlayerIdResponse>> {
+  public async getDungeonsByPlayerId(
+    playerId: number,
+    lastDays = 30,
+  ): Promise<ApiResponse<ApiDungeonsByPlayerIdResponse>> {
     try {
-      return { success: true, data: await this.supabaseApi.dungeonsByPlayer(playerId) };
+      return { success: true, data: await this.supabaseApi.dungeonsByPlayer(playerId, lastDays) };
     } catch (error) {
       return { success: false, error: error instanceof Error ? error.message : String(error) };
     }
